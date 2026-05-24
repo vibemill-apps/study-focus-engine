@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StudyBuddy Recommender</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .tag-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .tag-group label { background: #e0e0e0; padding: 8px 12px; border-radius: 20px; cursor: pointer; }
+        .tag-group input:checked + label { background: #4caf50; color: white; }
+        button { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .card { background: white; border-radius: 8px; padding: 15px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .card h3 { margin: 0 0 5px; }
+        .card p { margin: 5px 0; color: #555; }
+        .score { font-size: 0.9em; color: #888; }
+        .feedback { margin-top: 10px; }
+        .feedback button { background: #ddd; border: none; padding: 5px 10px; margin-right: 5px; cursor: pointer; border-radius: 3px; }
+        .feedback button:hover { background: #ccc; }
+    </style>
+</head>
+<body>
+    <h1>StudyBuddy Recommender</h1>
+    <p>Select your study interests and get personalized recommendations!</p>
+    <form method="POST">
+        <div class="tag-group">
+            <input type="checkbox" id="biology" name="tags" value="biology" {% if 'biology' in selected_tags %}checked{% endif %}>
+            <label for="biology">Biology</label>
+            <input type="checkbox" id="math" name="tags" value="math" {% if 'math' in selected_tags %}checked{% endif %}>
+            <label for="math">Math</label>
+            <input type="checkbox" id="history" name="tags" value="history" {% if 'history' in selected_tags %}checked{% endif %}>
+            <label for="history">History</label>
+            <input type="checkbox" id="physics" name="tags" value="physics" {% if 'physics' in selected_tags %}checked{% endif %}>
+            <label for="physics">Physics</label>
+            <input type="checkbox" id="chemistry" name="tags" value="chemistry" {% if 'chemistry' in selected_tags %}checked{% endif %}>
+            <label for="chemistry">Chemistry</label>
+            <input type="checkbox" id="computer science" name="tags" value="computer science" {% if 'computer science' in selected_tags %}checked{% endif %}>
+            <label for="computer science">Computer Science</label>
+            <input type="checkbox" id="literature" name="tags" value="literature" {% if 'literature' in selected_tags %}checked{% endif %}>
+            <label for="literature">Literature</label>
+            <input type="checkbox" id="vocabulary" name="tags" value="vocabulary" {% if 'vocabulary' in selected_tags %}checked{% endif %}>
+            <label for="vocabulary">Vocabulary</label>
+            <input type="checkbox" id="psychology" name="tags" value="psychology" {% if 'psychology' in selected_tags %}checked{% endif %}>
+            <label for="psychology">Psychology</label>
+            <input type="checkbox" id="focus" name="tags" value="focus" {% if 'focus' in selected_tags %}checked{% endif %}>
+            <label for="focus">Focus</label>
+        </div>
+        <button type="submit">Recommend</button>
+    </form>
+
+    {% if recommendations %}
+    <h2>Your Recommendations</h2>
+    <div id="results">
+        {% for item in recommendations %}
+        <div class="card" id="card-{{ item.id }}">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.blurb }}</p>
+            <p class="score">Relevance score: {{ "%.2f"|format(item.score) }}</p>
+            <div class="feedback">
+                <button onclick="sendFeedback({{ item.id }}, true)">👍</button>
+                <button onclick="sendFeedback({{ item.id }}, false)">👎</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <script>
+        function sendFeedback(itemId, liked) {
+            fetch('/feedback', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({item_id: itemId, liked: liked})
+            }).then(response => response.json()).then(data => {
+                console.log(data);
+            }).catch(err => console.error(err));
+        }
+    </script>
+</body>
+</html>
